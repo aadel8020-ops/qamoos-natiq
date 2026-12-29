@@ -1,0 +1,425 @@
+<!DOCTYPE html>
+<html lang="ar" dir="rtl">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0, viewport-fit=cover" />
+  <title>القاموس الناطق — قاموس إنجليزي عربي كامل بالصوت (87,000+ كلمة)</title>
+  <meta name="description" content="قاموس إنجليزي عربي كامل يعمل بدون إنترنت ويضم أكثر من 87,000 كلمة مع استماع صوتي واضح بالعربية والإنجليزية، بطاقات حفظ، قارئ نصوص، وقابل للتثبيت على الموبايل." />
+  <meta name="theme-color" content="#0f766e" />
+  <meta name="apple-mobile-web-app-capable" content="yes" />
+  <meta name="apple-mobile-web-app-status-bar-style" content="default" />
+  <meta name="apple-mobile-web-app-title" content="القاموس الناطق" />
+  <link rel="manifest" href="./manifest.json" />
+  <link rel="icon" type="image/png" href="./icon-192.png" />
+  <link rel="apple-touch-icon" href="./icon-192.png" />
+  <link rel="stylesheet" href="./styles.css" />
+</head>
+<body>
+
+  <!-- Header -->
+  <header class="app-header">
+    <div class="container">
+      <div class="header-top">
+        <div class="brand">
+          <img src="./icon-192.png" alt="شعار القاموس الناطق" class="brand-icon" width="40" height="40" />
+          <div class="brand-text">
+            <div class="brand-title-row">
+              <h1 class="brand-title">القاموس الناطق</h1>
+              <span id="wordCountBadge" class="brand-badge">جاري التحميل...</span>
+            </div>
+            <p class="brand-sub">إنجليزي ⇄ عربي · أوفلاين بالكامل · نُطق صوتي واضح</p>
+          </div>
+        </div>
+
+        <div class="header-actions">
+          <button id="installPwaBtn" type="button" class="icon-btn primary hidden" title="تثبيت التطبيق على جهازك">
+            <span>📲</span>
+            <span class="hide-sm">تثبيت التطبيق</span>
+          </button>
+
+          <button id="tashkeelQuickBtn" type="button" class="icon-btn" title="إظهار أو إخفاء التشكيل">
+            <span>تَشكيل</span>
+            <span id="tashkeelDot" class="dot on"></span>
+          </button>
+
+          <button id="themeToggleBtn" type="button" class="icon-btn" title="تبديل الوضع الليلي / الفاتح" aria-label="تبديل المظهر">
+            <span id="themeIcon">🌙</span>
+          </button>
+
+          <button id="openAudioSettingsBtn" type="button" class="icon-btn" title="إعدادات الصوت">
+            <svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round">
+              <polygon points="11 5 6 9 2 9 2 15 6 15 11 19 11 5"/>
+              <path d="M15.54 8.46a5 5 0 0 1 0 7.07"/>
+              <path d="M19.07 4.93a10 10 0 0 1 0 14.14"/>
+            </svg>
+            <span class="hide-sm">الصوت</span>
+          </button>
+        </div>
+      </div>
+
+      <nav class="nav-tabs no-scrollbar" aria-label="أقسام التطبيق">
+        <button data-tab="dict" class="tab-btn active">القاموس</button>
+        <button data-tab="favs" class="tab-btn">
+          المفضلة <span id="favCountBadge" class="pill-count">0</span>
+        </button>
+        <button data-tab="history" class="tab-btn">السجل</button>
+        <button data-tab="cards" class="tab-btn">بطاقات الحفظ</button>
+        <button data-tab="reader" class="tab-btn">قارئ النصوص والترجمة</button>
+      </nav>
+    </div>
+  </header>
+
+  <!-- Now Speaking Bar -->
+  <div id="nowSpeakingBar" class="now-speaking container hidden">
+    <div class="now-speaking-inner">
+      <div class="eq-group" aria-hidden="true">
+        <span class="eq-bar"></span>
+        <span class="eq-bar"></span>
+        <span class="eq-bar"></span>
+        <span class="eq-bar"></span>
+      </div>
+      <div class="speaking-meta">
+        <div class="speaking-meta-top">
+          <span id="speakingLangLabel">جاري النطق</span>
+          <span id="speakingRateLabel" class="font-en">1.0×</span>
+        </div>
+        <div id="speakingTextPreview" class="speaking-preview"></div>
+      </div>
+      <button id="stopSpeakingBtn" type="button" class="stop-btn">إيقاف ⏹</button>
+    </div>
+  </div>
+
+  <!-- Toast -->
+  <div id="toast" class="toast hidden" role="status" aria-live="polite"></div>
+
+  <!-- Main -->
+  <main class="container main-content">
+
+    <!-- ===== TAB 1: DICTIONARY ===== -->
+    <section id="tab-dict" class="panel">
+      <div class="card search-card">
+        <div class="search-row">
+          <div class="search-input-wrap">
+            <span class="search-icon">
+              <svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round">
+                <circle cx="11" cy="11" r="8"/><path d="m21 21-4.3-4.3"/>
+              </svg>
+            </span>
+            <input id="searchInput" type="search" autocomplete="off" spellcheck="false" class="search-input"
+              placeholder="ابحث في أكثر من 87,000 كلمة إنجليزية أو عربية..." />
+            <div class="search-tools">
+              <button id="clearSearchBtn" type="button" class="tool-btn ghost hidden" title="مسح البحث">✕</button>
+              <button id="voiceSearchBtn" type="button" class="tool-btn" title="البحث بالصوت">
+                <svg width="15" height="15" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round">
+                  <path d="M12 2a3 3 0 0 0-3 3v7a3 3 0 0 0 6 0V5a3 3 0 0 0-3-3Z"/>
+                  <path d="M19 10v2a7 7 0 0 1-14 0v-2"/>
+                  <line x1="12" x2="12" y1="19" y2="22"/>
+                </svg>
+              </button>
+            </div>
+          </div>
+
+          <div class="segmented no-scrollbar">
+            <button data-dir="auto" class="dir-btn active">تلقائي</button>
+            <button data-dir="en-ar" class="dir-btn">إنجليزي ← عربي</button>
+            <button data-dir="ar-en" class="dir-btn">عربي ← إنجليزي</button>
+          </div>
+        </div>
+
+        <div class="filter-row">
+          <div id="categoryChips" class="chips-scroll no-scrollbar"></div>
+          <select id="scopeSelect" class="select-sm" aria-label="نطاق البحث">
+            <option value="all">الكل (87k+)</option>
+            <option value="core">القاموس المميز (IPA وأمثلة)</option>
+          </select>
+        </div>
+
+        <!-- Alphabet Quick Jump -->
+        <div id="alphaRow" class="alpha-row no-scrollbar" aria-label="تصفح بالحرف الإنجليزي"></div>
+
+        <!-- No Arabic voice notice -->
+        <div id="noArabicVoiceNotice" class="notice-bar hidden">
+          <span>⚠️ لم يتم اكتشاف صوت عربي على هذا المتصفح بعد — النطق الإنجليزي شغّال، ويمكنك تفعيل الأصوات العربية من إعدادات الجهاز.</span>
+          <button id="openHelpFromNotice" type="button" class="link-btn">عرض الطريقة</button>
+        </div>
+
+        <!-- iOS Install hint -->
+        <div id="iosInstallHint" class="notice-bar hidden">
+          <span>📲 لتثبيت التطبيق على iPhone: اضغط زر المشاركة (Share) ثم <strong>إضافة إلى الشاشة الرئيسية (Add to Home Screen)</strong>.</span>
+          <button id="dismissIosHint" type="button" class="link-btn">إخفاء</button>
+        </div>
+      </div>
+
+      <!-- Word of the Day -->
+      <div class="card wotd-card">
+        <div class="wotd-left">
+          <span class="wotd-tag">كلمة اليوم</span>
+          <button id="wotdOpenBtn" type="button" class="wotd-word font-en"></button>
+          <span id="wotdIpa" class="wotd-ipa font-ipa"></span>
+          <span id="wotdAr" class="wotd-ar"></span>
+        </div>
+        <div class="wotd-actions">
+          <button id="wotdSpeakEn" type="button" class="btn soft sm">🔊 EN</button>
+          <button id="wotdSpeakAr" type="button" class="btn soft sm">🔊 عربي</button>
+          <button id="wotdRandomBtn" type="button" class="btn sm" title="كلمة عشوائية من الـ 87,000+">🎲</button>
+        </div>
+      </div>
+
+      <!-- Master-Detail -->
+      <div id="masterDetailWrap" class="master-detail mobile-detail-closed">
+        <aside class="card list-pane">
+          <div class="list-head">
+            <span id="resultsCountText">جاري الفهرسة...</span>
+            <span id="searchTimeText" class="font-en"></span>
+          </div>
+          <div id="wordListContainer" class="word-list nice-scroll"></div>
+          <div id="loadMoreWrap" class="load-more-wrap hidden">
+            <button id="loadMoreBtn" type="button" class="btn soft sm">عرض المزيد من النتائج</button>
+          </div>
+          <div id="emptySearchState" class="empty-box hidden">
+            <div style="font-size:28px;">🔎</div>
+            <p style="font-weight:700;">لا توجد نتيجة مطابقة محلياً</p>
+            <p style="font-size:12.5px;color:var(--text-muted);">جرّب البحث المباشر أونلاين أو استمع لنطق الكلمة فوراً.</p>
+            <div style="display:flex;flex-wrap:wrap;gap:8px;justify-content:center;">
+              <button id="emptyLookupOnlineBtn" type="button" class="btn primary sm">🌐 ترجمة أونلاين</button>
+              <button id="emptySpeakQueryBtn" type="button" class="btn soft sm">🔊 نطق الكلمة</button>
+            </div>
+          </div>
+        </aside>
+
+        <article class="card detail-pane">
+          <div id="detailContent"></div>
+        </article>
+      </div>
+    </section>
+
+    <!-- ===== TAB 2: FAVORITES ===== -->
+    <section id="tab-favs" class="panel hidden">
+      <div class="card tab-header-card">
+        <div>
+          <h2>الكلمات المفضلة</h2>
+          <p>احفظ كلماتك المهمة من القاموس الكامل واستمع لها بالتتابع كقائمة صوتية.</p>
+        </div>
+        <div style="display:flex;flex-wrap:wrap;gap:8px;">
+          <button id="playAllFavsBtn" type="button" class="btn primary sm">▶ تشغيل الكل (إنجليزي ← عربي)</button>
+          <button id="copyFavsBtn" type="button" class="btn soft sm">نسخ القائمة</button>
+          <button id="clearFavsBtn" type="button" class="btn sm danger-text">مسح الكل</button>
+        </div>
+      </div>
+      <div id="favsContainer" class="cards-grid"></div>
+    </section>
+
+    <!-- ===== TAB 3: HISTORY ===== -->
+    <section id="tab-history" class="panel hidden">
+      <div class="card tab-header-card">
+        <div>
+          <h2>سجل البحث والمشاهدة</h2>
+          <p>آخر الكلمات التي فتحتها من القاموس (محفوظة تلقائياً على جهازك).</p>
+        </div>
+        <button id="clearHistoryBtn" type="button" class="btn sm danger-text">مسح السجل</button>
+      </div>
+      <div id="historyContainer" class="cards-grid"></div>
+    </section>
+
+    <!-- ===== TAB 4: FLASHCARDS ===== -->
+    <section id="tab-cards" class="panel hidden">
+      <div class="card tab-header-card" style="flex-direction:column;align-items:stretch;">
+        <div style="display:flex;flex-wrap:wrap;justify-content:space-between;align-items:center;gap:10px;">
+          <div>
+            <h2>بطاقات الحفظ والاستماع</h2>
+            <p>درّب ذاكرتك وسمعك على الكلمات المميزة أو المفضلة أو مجموعة عشوائية من الـ 87,000 كلمة.</p>
+          </div>
+          <div style="display:flex;flex-wrap:wrap;gap:6px;">
+            <select id="fcSourceSelect" class="select-sm">
+              <option value="core">القاموس المميز (242)</option>
+              <option value="favs">المفضلة فقط</option>
+              <option value="random100">100 كلمة عشوائية (87k+)</option>
+              <option value="daily">الحياة اليومية</option>
+              <option value="verbs">الأفعال الشائعة</option>
+              <option value="tech">التقنية والبرمجة</option>
+              <option value="work">العمل والأعمال</option>
+              <option value="edu">التعليم والعلم</option>
+              <option value="travel">السفر والأماكن</option>
+              <option value="health">الصحة والجسم</option>
+              <option value="food">الطعام والمنزل</option>
+              <option value="feelings">المشاعر والصفات</option>
+              <option value="phrases">تعبيرات شائعة</option>
+            </select>
+            <select id="fcModeSelect" class="select-sm">
+              <option value="en-ar">الوجه: إنجليزي ← عربي</option>
+              <option value="ar-en">الوجه: عربي ← إنجليزي</option>
+            </select>
+            <button id="fcShuffleBtn" type="button" class="btn soft sm">🔀 خلط</button>
+          </div>
+        </div>
+        <div style="display:flex;flex-direction:column;gap:6px;margin-top:4px;">
+          <div style="display:flex;justify-content:space-between;font-size:12.5px;color:var(--text-muted);">
+            <span id="fcCounterText">بطاقة 1 من 1</span>
+            <span id="fcStatsText">تم حفظ: 0 · للمراجعة: 0</span>
+          </div>
+          <div class="progress-track"><div id="fcProgressBar" class="progress-fill" style="width:0%"></div></div>
+        </div>
+      </div>
+
+      <div class="fc-stage">
+        <div class="flip-scene">
+          <div id="fcCard" class="flip-card">
+            <div id="fcFront" class="flip-face"></div>
+            <div id="fcBack" class="flip-face flip-back"></div>
+          </div>
+        </div>
+        <div class="fc-controls">
+          <button id="fcPrevBtn" type="button" class="btn">→ السابقة</button>
+          <button id="fcReviewBtn" type="button" class="btn warn">↺ تحتاج مراجعة</button>
+          <button id="fcKnowBtn" type="button" class="btn success">✓ أحفظها</button>
+          <button id="fcNextBtn" type="button" class="btn">التالية ←</button>
+        </div>
+      </div>
+    </section>
+
+    <!-- ===== TAB 5: TEXT READER ===== -->
+    <section id="tab-reader" class="panel hidden">
+      <div class="card reader-card">
+        <div style="display:flex;flex-wrap:wrap;justify-content:space-between;align-items:flex-start;gap:10px;">
+          <div>
+            <h2 style="margin:0;font-size:17px;">قارئ النصوص والترجمة الفورية</h2>
+            <p style="margin:3px 0 0;font-size:12.5px;color:var(--text-muted);">اكتب أو الصق أي جملة أو فقرة إنجليزية أو عربية للاستماع لها واستخراج ترجمة كلماتها من القاموس أوفلاين أو أونلاين.</p>
+          </div>
+          <div style="display:flex;gap:6px;">
+            <button id="readerSampleEn" type="button" class="btn soft sm">مثال إنجليزي</button>
+            <button id="readerSampleAr" type="button" class="btn soft sm">مثال عربي</button>
+          </div>
+        </div>
+
+        <textarea id="readerInput" class="reader-textarea" placeholder="اكتب هنا أي نص إنجليزي أو عربي..."></textarea>
+
+        <div class="audio-btns">
+          <button id="readerSpeakUS" type="button" class="btn primary sm">🇺🇸 استمع أمريكي</button>
+          <button id="readerSpeakUK" type="button" class="btn soft sm">🇬🇧 استمع بريطاني</button>
+          <button id="readerSpeakSlow" type="button" class="btn sm">🐢 بطيء 0.65×</button>
+          <button id="readerSpeakAr" type="button" class="btn soft sm">🇪🇬 استمع عربي</button>
+          <button id="readerTranslateBtn" type="button" class="btn outline-primary sm" style="margin-right:auto;">🌐 ترجمة الجملة أونلاين</button>
+        </div>
+
+        <div id="readerOutputWrap" class="reader-output hidden">
+          <div style="display:flex;justify-content:space-between;align-items:center;gap:8px;">
+            <span style="font-size:12px;font-weight:700;color:var(--text-muted);">نتيجة الترجمة</span>
+            <div style="display:flex;gap:6px;">
+              <button id="readerSpeakOutBtn" type="button" class="btn soft sm">🔊 استمع</button>
+              <button id="readerCopyOutBtn" type="button" class="btn sm">نسخ</button>
+            </div>
+          </div>
+          <p id="readerOutputText"></p>
+          <span id="readerOutputNote" style="font-size:12px;color:var(--text-muted);"></span>
+        </div>
+
+        <div id="readerMatchesWrap" class="hidden" style="border-top:1px solid var(--border);padding-top:12px;">
+          <h3 class="section-label">معاني كلمات النص من القاموس المحلي (اضغط لسماع النطق):</h3>
+          <div id="readerMatchesChips" style="display:flex;flex-wrap:wrap;gap:7px;"></div>
+        </div>
+      </div>
+    </section>
+  </main>
+
+  <!-- Audio Settings Modal -->
+  <div id="audioSettingsModal" class="modal-backdrop hidden">
+    <div class="modal-box">
+      <div class="modal-head">
+        <h2>إعدادات الصوت والنُّطق</h2>
+        <button id="closeAudioSettingsBtn" type="button" class="tool-btn ghost">✕</button>
+      </div>
+      <div class="modal-body nice-scroll">
+        <div class="field">
+          <div class="field-row">
+            <label for="enVoiceSelect">الصوت الإنجليزي (English)</label>
+            <button id="testEnVoiceBtn" type="button" class="link-btn">🔊 جرّب</button>
+          </div>
+          <select id="enVoiceSelect" class="font-en"></select>
+        </div>
+
+        <div class="field">
+          <div class="field-row">
+            <label for="arVoiceSelect">الصوت العربي (Arabic)</label>
+            <button id="testArVoiceBtn" type="button" class="link-btn">🔊 جرّب</button>
+          </div>
+          <select id="arVoiceSelect"></select>
+          <span id="voiceCountSummary" style="font-size:12px;color:var(--text-muted);"></span>
+        </div>
+
+        <div class="field">
+          <div class="field-row">
+            <label for="rateRange">سرعة النطق</label>
+            <span id="rateValueLabel" class="font-en" style="font-weight:700;color:var(--primary);">0.95×</span>
+          </div>
+          <input id="rateRange" type="range" min="0.5" max="1.5" step="0.05" value="0.95" class="range-input" />
+          <div style="display:flex;gap:6px;flex-wrap:wrap;">
+            <button data-rate="0.65" class="btn soft sm rate-preset">بطيء 0.65×</button>
+            <button data-rate="0.95" class="btn soft sm rate-preset">طبيعي 0.95×</button>
+            <button data-rate="1.2" class="btn soft sm rate-preset">سريع 1.2×</button>
+          </div>
+        </div>
+
+        <div class="field">
+          <div class="field-row">
+            <label for="pitchRange">نبرة الصوت (Pitch)</label>
+            <span id="pitchValueLabel" class="font-en" style="font-weight:700;">1.0</span>
+          </div>
+          <input id="pitchRange" type="range" min="0.8" max="1.2" step="0.05" value="1.0" class="range-input" />
+        </div>
+
+        <div class="field">
+          <div class="field-row">
+            <label for="gapRange">الوقفة بين الإنجليزي والعربي</label>
+            <span id="gapValueLabel" class="font-en" style="font-weight:700;">0.6s</span>
+          </div>
+          <input id="gapRange" type="range" min="0.3" max="1.5" step="0.1" value="0.6" class="range-input" />
+        </div>
+
+        <div style="display:flex;flex-direction:column;gap:10px;border-top:1px solid var(--border);padding-top:12px;">
+          <label class="switch-row">
+            <span>إظهار التشكيل العربي (لوضوح النطق)</span>
+            <input id="tashkeelSettingToggle" type="checkbox" checked />
+          </label>
+          <label class="switch-row">
+            <span>نطق الكلمة تلقائياً عند فتحها</span>
+            <input id="autoSpeakToggle" type="checkbox" />
+          </label>
+          <label class="switch-row">
+            <span>تفضيل التسجيل الصوتي البشري أونلاين (عند توفر إنترنت)</span>
+            <input id="onlineAudioToggle" type="checkbox" checked />
+          </label>
+          <label class="switch-row">
+            <span>جلب رمز IPA وأمثلة إضافية أونلاين لكلمات القاموس الموسّع</span>
+            <input id="autoEnrichToggle" type="checkbox" checked />
+          </label>
+        </div>
+
+        <div class="tip-box">
+          <strong>للحصول على أوضح صوت عربي وإنجليزي:</strong><br/>
+          • على الكمبيوتر: استخدم <strong>Microsoft Edge</strong> أو <strong>Google Chrome</strong> (أصوات طبيعية ممتازة مثل Salma وShakir وHamed).<br/>
+          • على Android: الإعدادات ← تحويل النص إلى كلام ← حمّل اللغة العربية.<br/>
+          • على iPhone: الإعدادات ← تسهيلات الاستخدام ← المحتوى المنطوق ← الأصوات ← العربية.
+        </div>
+      </div>
+      <div class="modal-foot">
+        <button id="saveAudioSettingsBtn" type="button" class="btn primary sm">حفظ وإغلاق</button>
+      </div>
+    </div>
+  </div>
+
+  <!-- Online Lookup Modal -->
+  <div id="onlineLookupModal" class="modal-backdrop hidden">
+    <div class="modal-box" style="max-width:560px;">
+      <div class="modal-head">
+        <h2>الترجمة والتفاصيل المباشرة</h2>
+        <button id="closeOnlineModalBtn" type="button" class="tool-btn ghost">✕</button>
+      </div>
+      <div id="onlineModalBody" class="modal-body nice-scroll"></div>
+    </div>
+  </div>
+
+  <script src="./dict-core.js"></script>
+  <script src="./dict-extra.js"></script>
+  <script src="./app.js"></script>
+</body>
+</html>
