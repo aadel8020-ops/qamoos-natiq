@@ -1,5 +1,5 @@
-/* القاموس الناطق — Service Worker للعمل الكامل بدون إنترنت */
-const CACHE_NAME = 'qamoos-natiq-v1';
+/* القاموس الناطق — Service Worker v2 للعمل الكامل أوفلاين والتحديث التلقائي */
+const CACHE_NAME = 'qamoos-natiq-v2';
 const APP_ASSETS = [
   './',
   './index.html',
@@ -16,7 +16,13 @@ self.addEventListener('install', (event) => {
   event.waitUntil(
     caches.open(CACHE_NAME).then((cache) => cache.addAll(APP_ASSETS))
   );
-  self.skipWaiting();
+  // Wait for user confirmation via SKIP_WAITING message or activate cleanly when idle
+});
+
+self.addEventListener('message', (event) => {
+  if (event.data && event.data.type === 'SKIP_WAITING') {
+    self.skipWaiting();
+  }
 });
 
 self.addEventListener('activate', (event) => {
@@ -35,7 +41,6 @@ self.addEventListener('fetch', (event) => {
   if (req.method !== 'GET') return;
 
   const url = new URL(req.url);
-  // Only cache same-origin app assets (never intercept live dictionary/translation APIs)
   if (url.origin !== self.location.origin) {
     event.respondWith(
       fetch(req).catch(() => new Response('', { status: 503, statusText: 'Offline' }))
