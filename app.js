@@ -1427,7 +1427,13 @@
   // ==================== PWA INSTALL + AUTO UPDATE BANNER ====================
   function setupPWA() {
     if ('serviceWorker' in navigator && (location.protocol === 'https:' || location.hostname === 'localhost' || location.hostname === '127.0.0.1')) {
-      navigator.serviceWorker.register('./sw.js').then(reg => {
+      navigator.serviceWorker.register('./sw.js', { updateViaCache: 'none' }).then(reg => {
+        try { reg.update(); } catch {}
+        document.addEventListener('visibilitychange', () => {
+          if (document.visibilityState === 'visible' && navigator.onLine) {
+            try { reg.update(); } catch {}
+          }
+        });
         if (reg.waiting) { state.waitingSW = reg.waiting; $('updateBanner').classList.remove('hidden'); }
         reg.addEventListener('updatefound', () => {
           const nw = reg.installing;
