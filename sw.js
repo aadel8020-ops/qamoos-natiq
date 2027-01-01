@@ -1,5 +1,5 @@
-/* القاموس الناطق — Service Worker v2.1 (ترقية فورية تلقائية + عمل كامل أوفلاين) */
-const CACHE_NAME = 'qamoos-natiq-v2.1';
+/* القاموس الناطق — Service Worker v2.2 (ترقية فورية تلقائية + عمل كامل أوفلاين) */
+const CACHE_NAME = 'qamoos-natiq-v2.2';
 const APP_ASSETS = [
   './',
   './index.html',

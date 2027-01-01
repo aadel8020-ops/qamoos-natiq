@@ -12,7 +12,7 @@
   <link rel="manifest" href="./manifest.json" />
   <link rel="icon" type="image/png" href="./icon-192.png" />
   <link rel="apple-touch-icon" href="./icon-192.png" />
-  <link rel="stylesheet" href="./styles.css?v=2.1" />
+  <link rel="stylesheet" href="./styles.css?v=2.2" />
 </head>
 <body>
 
@@ -34,7 +34,7 @@
               <h1 class="brand-title">القاموس الناطق</h1>
               <span id="wordCountBadge" class="brand-badge">جاري التحميل...</span>
             </div>
-            <p class="brand-sub">إنجليزي ⇄ عربي · أوفلاين بالكامل · نُطق صوتي وتدريب</p>
+            <p class="brand-sub">87,424 كلمة · أوفلاين بالصوت</p>
           </div>
         </div>
 
@@ -64,15 +64,13 @@
         </div>
       </div>
 
-      <nav class="nav-tabs no-scrollbar" aria-label="أقسام التطبيق">
-        <button data-tab="dict" class="tab-btn active">القاموس</button>
-        <button data-tab="favs" class="tab-btn">
-          المفضلة <span id="favCountBadge" class="pill-count">0</span>
-        </button>
-        <button data-tab="history" class="tab-btn">السجل</button>
-        <button data-tab="cards" class="tab-btn">بطاقات الحفظ</button>
-        <button data-tab="quiz" class="tab-btn">اختبار سريع</button>
-        <button data-tab="reader" class="tab-btn">قارئ النصوص</button>
+      <nav class="nav-tabs" aria-label="أقسام التطبيق">
+        <button data-tab="dict" class="tab-btn active"><span>📖</span><span>القاموس</span></button>
+        <button data-tab="favs" class="tab-btn"><span>⭐</span><span>المفضلة</span> <span id="favCountBadge" class="pill-count">0</span></button>
+        <button data-tab="history" class="tab-btn"><span>🕘</span><span>السجل</span></button>
+        <button data-tab="cards" class="tab-btn"><span>🗂️</span><span>البطاقات</span></button>
+        <button data-tab="quiz" class="tab-btn"><span>🎯</span><span>اختبار سريع</span></button>
+        <button data-tab="reader" class="tab-btn"><span>📝</span><span>قارئ النصوص</span></button>
       </nav>
     </div>
   </header>
@@ -481,8 +479,8 @@
     </div>
   </div>
 
-  <script src="./dict-core.js?v=2.1"></script>
-  <script src="./dict-extra.js?v=2.1"></script>
-  <script src="./app.js?v=2.1"></script>
+  <script src="./dict-core.js?v=2.2"></script>
+  <script src="./dict-extra.js?v=2.2"></script>
+  <script src="./app.js?v=2.2"></script>
 </body>
 </html>
