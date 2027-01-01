@@ -1,5 +1,5 @@
-/* القاموس الناطق — Service Worker v2.2 (ترقية فورية تلقائية + عمل كامل أوفلاين) */
-const CACHE_NAME = 'qamoos-natiq-v2.2';
+/* القاموس الناطق — Service Worker v2.3 (تحديث فوري مضمون للواجهة + أوفلاين للقاموس بالكامل) */
+const CACHE_NAME = 'qamoos-natiq-v2.3';
 const APP_ASSETS = [
   './',
   './index.html',
@@ -47,24 +47,34 @@ self.addEventListener('fetch', (event) => {
     return;
   }
 
-  // Network-first for HTML navigation so updates always show immediately when online
-  const isHtml = req.mode === 'navigate' || (req.headers.get('accept') || '').includes('text/html');
-  if (isHtml) {
+  // Network-first for HTML, CSS, and app.js so updates appear IMMEDIATELY online,
+  // with instant fallback to cached copy when offline.
+  const p = url.pathname;
+  const isAppShell = req.mode === 'navigate'
+    || p.endsWith('/')
+    || p.endsWith('.html')
+    || p.endsWith('.css')
+    || p.endsWith('/app.js')
+    || p.endsWith('/manifest.json');
+
+  if (isAppShell) {
     event.respondWith(
       fetch(req).then((resp) => {
         if (resp && resp.ok) {
           const clone = resp.clone();
-          caches.open(CACHE_NAME).then((cache) => cache.put('./index.html', clone));
+          caches.open(CACHE_NAME).then((cache) => cache.put(req, clone));
         }
         return resp;
-      }).catch(() => caches.match('./index.html'))
+      }).catch(() =>
+        caches.match(req).then((c) => c || caches.match('./index.html'))
+      )
     );
     return;
   }
 
-  // Cache-first for dictionary assets (instant offline speed)
+  // Cache-first for heavy dictionary DBs & icons (exact match respects ?v= query!)
   event.respondWith(
-    caches.match(req, { ignoreSearch: true }).then((cached) => {
+    caches.match(req).then((cached) => {
       if (cached) return cached;
       return fetch(req).then((resp) => {
         if (resp && resp.ok) {
